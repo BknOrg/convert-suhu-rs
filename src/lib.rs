@@ -1,12 +1,15 @@
 mod converter;
-use converter::{convert, Unit, riwayat};
+use converter::{Riwayat, Unit, convert};
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 
-
 #[derive(Parser)]
-#[command(name = "unitconv", version = "1.0", about = "Aplikasi konverter suhu dan panjang.")]
+#[command(
+    name = "unitconv",
+    version = "1.0",
+    about = "Aplikasi konverter suhu dan panjang."
+)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Commands,
@@ -33,10 +36,18 @@ pub fn run(cli: Cli) -> Result<()> {
         Commands::Convert { from, to, value } => {
             let result = convert(value, from, to).context("Gagal")?;
 
-            println!("{:.1} {} = {:.1} {}", value, from.symbol(), result, to.symbol());
+            println!(
+                "{:.1} {} = {:.1} {}",
+                value,
+                from.symbol(),
+                result,
+                to.symbol()
+            );
 
-            let mut history = riwayat::load().unwrap_or_default();
-            history.add(value, from, result, to).context("gagal menyimpan riwayat")?;
+            let mut history = Riwayat::load().unwrap_or_default();
+            history
+                .add(value, from, result, to)
+                .context("gagal menyimpan riwayat")?;
         }
         Commands::List => {
             println!("--- Satuan Suhu ---");
@@ -45,7 +56,7 @@ pub fn run(cli: Cli) -> Result<()> {
             println!("1. Cm \n2. Km \n3. Inch");
         }
         Commands::History => {
-            let history = riwayat::load().unwrap_or_default();
+            let history = Riwayat::load().unwrap_or_default();
             history.print();
         }
     }

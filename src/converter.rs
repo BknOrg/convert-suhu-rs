@@ -1,9 +1,8 @@
-use serde::{ Deserialize, Serialize };
-use anyhow::{ Result, bail, Ok };
+use anyhow::{Ok, Result, bail};
+use clap::ValueEnum;
+use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
-use clap::ValueEnum;
-
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, ValueEnum)]
 pub enum Unit {
@@ -35,7 +34,7 @@ impl Unit {
         }
     }
 
-    pub fn TipeUnit(&self) -> TipeUnit {
+    pub fn tipe_unit(&self) -> TipeUnit {
         match self {
             Unit::Celsius | Unit::Fahrenheit | Unit::Kelvin => TipeUnit::Temperatur,
             Unit::Cm | Unit::Km | Unit::Inch => TipeUnit::Panjang,
@@ -43,16 +42,16 @@ impl Unit {
     }
 }
 
-pub fn convert(value: f64, from: Unit, to: Unit ) -> Result<f64> {
-    if from.TipeUnit() != to.TipeUnit() {
+pub fn convert(value: f64, from: Unit, to: Unit) -> Result<f64> {
+    if from.tipe_unit() != to.tipe_unit() {
         bail!("Gagal mengkonfersi");
     }
 
     if from == to {
-        return Ok(value)
+        return Ok(value);
     }
 
-    match from.TipeUnit() {
+    match from.tipe_unit() {
         TipeUnit::Temperatur => convert_temperatur(value, from, to),
         TipeUnit::Panjang => convert_panjang(value, from, to),
     }
@@ -101,11 +100,11 @@ pub struct EntriRiwayat {
 }
 
 #[derive(Default)]
-pub struct riwayat {
+pub struct Riwayat {
     entri: Vec<EntriRiwayat>,
 }
 
-impl riwayat {
+impl Riwayat {
     const FILE_PATH: &'static str = "conversion.json";
 
     pub fn load() -> Result<Self> {
@@ -115,11 +114,16 @@ impl riwayat {
 
         let data = fs::read_to_string(Self::FILE_PATH)?;
         let entri = serde_json::from_str(&data)?;
-        Ok(Self{entri})
+        Ok(Self { entri })
     }
 
     pub fn add(&mut self, value: f64, from: Unit, result: f64, to: Unit) -> Result<()> {
-        let entries = EntriRiwayat {value, from, result, to};
+        let entries = EntriRiwayat {
+            value,
+            from,
+            result,
+            to,
+        };
         self.entri.push(entries);
         self.save()
     }
@@ -137,8 +141,14 @@ impl riwayat {
         }
         println!("Riwayat:");
         for (i, e) in self.entri.iter().enumerate() {
-            println!("{}. {:.2} {} = {:.2} {}", i + 1, e.value, e.from.symbol(), e.result, e.to.symbol());
+            println!(
+                "{}. {:.2} {} = {:.2} {}",
+                i + 1,
+                e.value,
+                e.from.symbol(),
+                e.result,
+                e.to.symbol()
+            );
         }
     }
-
 }
